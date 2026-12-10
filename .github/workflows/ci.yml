@@ -41,7 +41,9 @@ jobs:
           fi
 
       - name: Run backend tests
-        run: pytest -q
+        run: python -m pytest -q
+        env:
+          PYTHONPATH: .
 
   frontend-checks:
     name: Frontend tests, lint and build
