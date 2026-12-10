@@ -1,7 +1,7 @@
-import { createContext, useContext, useState, useCallback } from 'react';
-import api from '../api/axios';
 
-const AuthContext = createContext(null);
+import { useState, useCallback } from 'react';
+import api from '../api/axios';
+import AuthContext from './authContext';
 
 function clearStoredAuth() {
   try {
@@ -16,12 +16,14 @@ function loadStoredUser() {
   try {
     const token = localStorage.getItem('token');
     const stored = localStorage.getItem('user');
+
     if (!token || token === 'undefined' || token === 'null' || !token.trim() || !stored) {
       clearStoredAuth();
       return null;
     }
 
     const parsed = JSON.parse(stored);
+
     if (
       !parsed ||
       typeof parsed !== 'object' ||
@@ -42,12 +44,16 @@ function loadStoredUser() {
 
 function persistAuth(data) {
   const token = data?.access_token || data?.token;
+
   if (!token || data?.user_id == null || typeof data?.name !== 'string') {
     throw new Error('Invalid authentication response');
   }
+
   const userObj = { id: data.user_id, name: data.name };
+
   localStorage.setItem('token', token);
   localStorage.setItem('user', JSON.stringify(userObj));
+
   return userObj;
 }
 
@@ -58,14 +64,21 @@ export function AuthProvider({ children }) {
     const form = new URLSearchParams();
     form.append('username', email);
     form.append('password', password);
+
     const { data } = await api.post('/auth/login', form, {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
     });
+
     setUser(persistAuth(data));
   }, []);
 
   const register = useCallback(async (name, email, password) => {
-    const { data } = await api.post('/auth/register', { name, email, password });
+    const { data } = await api.post('/auth/register', {
+      name,
+      email,
+      password
+    });
+
     setUser(persistAuth(data));
   }, []);
 
@@ -80,5 +93,3 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   );
 }
-
-export const useAuth = () => useContext(AuthContext);
